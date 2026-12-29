@@ -1,0 +1,63 @@
+% !TeX TS-program = xelatex
+\documentclass{resume}
+
+% 示例正文全部为合成内容，人物“林舟”为虚构角色。
+\setCJKmainfont[AutoFakeSlant=0.2]{Hiragino Sans GB}
+\setCJKsansfont[AutoFakeSlant=0.2]{Hiragino Sans GB}
+\setCJKfamilyfont{hei}[AutoFakeBold=2.5]{Hiragino Sans GB}
+\newcommand{\heiti}{\CJKfamily{hei}\bfseries}
+
+\ResumeName{林舟}
+\ResumeContact{138-0000-0000}
+\ResumeContact{linzhou@example.com}
+\ResumeContact{杭州}
+\ResumeContact{github.com\/example}
+\ResumeHeadline{全栈开发工程师}
+
+% 需要使用 `resume render --photo` 时，再启用下面一行：
+% JPEG 使用 photo.jpg，PNG 使用 photo.png。
+% \ResumePhoto{photo.jpg}
+
+\begin{document}
+
+\ResumeTitle
+
+\section{教育经历}
+\ResumeItem[浙江师范大学|软件工程]{浙江师范大学}[\textnormal{软件工程\textbar} 本科][2022.09--2026.06]
+主修课程：数据结构、数据库系统、软件工程、操作系统。
+\GrayText{GPA 3.8/4.0；校级一等奖学金}
+
+\section{实习经历}
+\ResumeItem{星河科技}[\textnormal{后端实习生}][2025.06--2025.09]
+\begin{itemize}
+  \item 使用 Python 实现任务接口，补充输入校验和错误返回。
+  \item 定位一次查询性能问题，通过索引和查询拆分将响应时间从 800ms 降至 120ms。
+  \item 为关键流程补充自动化测试，减少重复回归检查。
+\end{itemize}
+
+\section{项目经历}
+\ResumeItem{Storyplay 本地 AI 视频工作台}[\textnormal{个人项目}][2026.01--至今]
+\begin{itemize}
+  \item 使用 SQLite 管理工程和任务状态，保持本地数据可查询、可迁移。
+  \item 通过 CLI 调用本地工具，把模型能力与确定性执行逻辑解耦。
+  \item 使用 LaTeX 生成分镜报告，统一中文排版和 PDF 输出。
+\end{itemize}
+
+\ResumeItem{简历素材工作台}[\textnormal{个人项目}][2025.10--2025.12]
+\begin{itemize}
+  \item 设计素材、模板和当前草稿的数据边界，以单文件数据库保存长期资料。
+  \item 提供命令行接口，让外部 agent 读取素材并提交编译好的 LaTeX。
+\end{itemize}
+
+\section{技能}
+\ResumeItem{工程技能}{Python、Swift、SQLite、LaTeX、Shell、Git}
+\ResumeItem{协作能力}{需求拆解、技术写作、代码审查}
+
+\section{分享}
+\ResumeItem{本地 Agent 工程实践}[\textnormal{校内技术分享}][2025.11]
+\GrayText{分享本地工具接入 agent 的职责边界、接口设计和验证方法。}
+
+\section{获奖}
+\GrayText{国家奖学金（2024）；全国大学生软件创新赛二等奖（2025）}
+
+\end{document}

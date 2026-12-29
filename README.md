@@ -1,200 +1,271 @@
-# 小菜简历 / xiaocai-resume
+# 小菜简历 / Xiaocai Resume
 
-一个**跨 agent** 的简历生成 skill：给它一段职位描述（JD），它从你的个人素材库中筛选、改写经历，生成一份针对性的、**1 页 A4** 的 LaTeX 简历 PDF。
+一个 macOS 原生的本地简历工作台：人用 GUI 管理长期素材、LaTeX 模板和简历书架，外部 agent 通过 CLI 读取素材、写 `.tex`，工具调用系统 `xelatex` 生成 1 页 A4 PDF。
 
-支持 Claude Code / Codex / WorkBuddy 等任何能运行 Node.js 的 AI 编码助手，
-macOS / Linux / Windows 原生终端（cmd / PowerShell）均可使用。
+它不是简历生成模型，也不内置 prompt。工具本身不调用模型、不联网、不常驻后台；外部依赖只有系统 LaTeX 和一个能执行命令的 agent。
 
-## 核心理念
+## 边界
 
-- **素材库 + 按需裁剪**：你的全部经历存为一份结构化的 `profile.yaml`（数据源），每次按 JD 挑相关内容生成针对性简历，而不是每投一个岗位从零写。
-- **自由度与可靠性分层**：agent 负责"判断"（分析 JD、裁剪、改写和质量检查），脚本负责机械动作（建目录和编译）。
-- **skill 本体与用户数据分离**：本仓库只含契约 / 模板 / 脚本 / 文档，**绝不含真实个人信息**。默认素材库放在 `~/.agents/resume-builder/profiles/`，简历产物放在调用 skill 的当前工作空间。
+- 单用户、本地、自用；代码开源，别人可以自行构建。
+- v1 只支持 macOS 14 及以上，不提供 Windows/Linux 适配层。
+- SQLite 是素材的唯一真源；模板和附件保存在本地文件系统。
+- 素材库只保存简历事实，不保存 JD 库、投递记录、面试笔记。
+- 人通过 GUI 修改素材库并从简历书架阅读 PDF；agent 通过 CLI 写素材和简历。
+- 人只阅读简历的 PDF、JD 和 `LaTeX`，不直接在界面里改简历文案。
+- 素材变化不会自动修改已有简历，也不会生成源引用清单、修订号或失效关系。
+- 简历按标题放在 app 内部的书架；同名重新 render 覆盖，不同标题新增。删除就是删除，没有归档、撤销、历史版本或自动备份。
 
-## 编译环境（最小依赖）
+## 环境
 
-脚本层基于 **Node.js**（纯标准库，无第三方依赖，不产生 `node_modules/`），
-编译需要三样，缺一不可：
+需要：
 
-1. **xelatex 引擎**（TeX Live）
-2. **中文宏包** `ctex` / `xeCJK` / `xeCJKfntef` / `zhnumber` —— **basic / minimal 版 TeX Live 默认没有**，这是新用户最常卡住的地方
-3. **中文字体**：`check-env` 会用 XeLaTeX 实际探测可加载的字体；macOS 优先
-   `PingFang SC`，Windows 优先 `Microsoft YaHei`，Linux 优先 `Noto Sans CJK SC`，
-   不可用时用脚本打印的 fallback。字体是否可用只能以探测为准，不按系统假设。
+1. macOS 14+
+2. Xcode Command Line Tools（Swift 6.1 环境已验证）
+3. 系统 TeX Live：`xelatex`、`ctex`、`xeCJK`、`xeCJKfntef`、`zhnumber`
+4. 默认模板使用 macOS 自带的 `Hiragino Sans GB`
 
-**先自检，再编译**：
-
-```bash
-node scripts/resume.mjs check-env
-```
-
-它逐项检测，环境不全时退出码非 0，并打印你平台的**最小安装命令**。常见安装：
-
-- macOS 未装任何 TeX Live：`brew install --cask mactex`（完整版，含中文宏包）或 `basictex`
-- macOS 已装 basic/minimal，只补中文宏包：`sudo tlmgr install collection-langchinese`
-- Ubuntu/Debian：`sudo apt install texlive-xetex texlive-lang-chinese texlive-fonts-extra fonts-noto-cjk`
-- Windows 未装：到 https://tug.org/texlive/ 下载 TeX Live 安装器，选择 `scheme-basic`
-- Windows 补中文宏包（可能需要管理员权限的终端）：`tlmgr install collection-langchinese enumitem footmisc`
-
-可选：`pyyaml`（仅用于 `check_profile.py` 结构校验；未装会自动跳过，不影响主流程）。
-
-## 安装
-
-### 使用 Skills CLI
-
-如果已安装 Node.js，可以直接使用 Skills CLI 从 GitHub 安装：
+macOS 安装 TeX Live 示例：
 
 ```bash
-npx skills add kuangxiaoc/xiaocai-resume
+brew install --cask mactex
 ```
 
-安装后，按照 CLI 提示选择要启用的 agent。这个命令只安装 skill
-（`SKILL.md`、脚本、模板和契约），不会迁移或上传个人素材库。
-
-### 手动安装
-
-把本仓库放到你所用 agent 的 skill 目录（软链或拷贝均可）：
+或安装 BasicTeX 后补中文宏包：
 
 ```bash
-git clone https://github.com/kuangxiaoc/xiaocai-resume.git
-
-# Claude Code
-ln -s "$PWD/xiaocai-resume" ~/.claude/skills/xiaocai-resume
-
-# WorkBuddy
-ln -s "$PWD/xiaocai-resume" ~/.workbuddy/skills/xiaocai-resume
-
-# Generic Agent Skills directory
-mkdir -p ~/.agents/skills
-ln -s "$PWD/xiaocai-resume" ~/.agents/skills/xiaocai-resume
-
-# Codex / 其它读取 AGENTS.md 的 agent：把仓库放进项目根，或让 AGENTS.md 可被读取即可
+brew install --cask basictex
+sudo tlmgr install collection-langchinese enumitem footmisc
 ```
 
-## 素材放在哪里
+确认命令可用：
 
-这个 skill 的数据分两层，不要混在一起。
+```bash
+/Library/TeX/texbin/xelatex --version
+```
 
-### 1. 全局基础素材库（长期维护）
+可以通过 `XELATEX` 环境变量指定其他 `xelatex` 路径。
 
-默认位置：
+## 构建与运行
+
+在仓库根目录执行：
+
+```bash
+swift build
+swift test
+```
+
+CLI：
+
+```bash
+swift run resume --help
+```
+
+原生 app：
+
+```bash
+bash scripts/build-app.sh release
+open "dist/Xiaocai Resume.app"
+```
+
+脚本同时生成可独立运行的 CLI：
+
+```bash
+dist/bin/resume --help
+```
+
+也可以直接运行 SwiftUI executable：
+
+```bash
+swift run ResumeApp
+```
+
+`scripts/build-app.sh` 会把可执行文件、`Info.plist` 和默认模板资源一起放进 `dist/Xiaocai Resume.app`，并做本地 ad-hoc 签名。关闭最后一个窗口后进程退出。
+
+## 首次使用
+
+### GUI
+
+素材库和简历书架都不重复占用右侧预览；只有模板库保留右侧 PDF 预览：
 
 ```text
-~/.agents/resume-builder/profiles/<user>/
+素材库：    [ 导航 ] [ 素材列表 | 阅读 / 编辑 ]
+模板库：    [ 导航 ] [ 模板列表 | PDF 预览 ]
+简历：      [ 导航 ] [ 书架 -> 点封面进入阅读器 ]
 ```
 
-这里放**稳定的个人事实**，也就是不随岗位变化的内容：
+- **素材库**：默认先阅读，列表只看标题和正文摘要；点“编辑”后才出现输入框，日常主要改标题和正文。类型、标签、附件与完整扩展字段收在筛选或“更多设置”里，不需要先面对 JSON；“更多信息”和“更多设置”的整行都可点击展开。空库不会自动写入虚构数据；可以显式点击“载入虚构示例”，加载六条基线样本。
+- **模板库**：左侧查看内置和用户模板，右侧直接看 `example.tex` 编译出的 PDF；顶部可验证、从本地文件夹添加或移除用户模板。中间不保留模板详情栏，模板文件本身用 Finder/编辑器维护。
+- **简历**：像 Apple Books 一样用 PDF 第一页做封面，点开进入只读阅读器。阅读器里的“导出”按钮会直接复制到 macOS 默认“下载”目录，重名时自动加序号。需要改措辞时，在外部 agent 对话里反馈；agent 重新 render 后点“刷新”。
 
-```yaml
-meta:          # 姓名、联系方式、照片、links
-summary:       # 个人总结，按方向分组
-education:     # 教育经历
-experience:    # 实习/工作经历
-projects:      # 科研/课程/个人项目
-skills:        # 技能分类
-awards:        # 获奖与奖学金
-open_source:   # 开源项目
-publications:  # 论文/专利，status 决定简历措辞
-extras:        # 兜底：暂不归类的素材
-attachments:   # attachments/ 目录的材料清单
+### 迁移旧 `profile.yaml`
+
+旧 YAML 只作为一次性迁移输入，不会成为运行时主存储。迁移不会修改原文件：
+
+```bash
+resume import-yaml /path/to/profile.yaml
 ```
 
-完整字段定义见 [`contracts/profile.schema.json`](contracts/profile.schema.json)。
-它是长期维护的主素材库。新增经历、修正时间、补充项目成果，都改这里——
-**不用一次填全**，缺的字段先空着，之后随时追加。
+默认只允许导入到空素材库。只有在明确要丢弃现有素材时，才使用：
 
-#### 追加素材
-
-不用走任何流程，也不用重建素材库。直接对 agent 说：
-
-```
-把这段加进素材库：[粘贴内容]
+```bash
+resume import-yaml /path/to/profile.yaml --replace
 ```
 
-或指明位置：
+迁移会把 `meta`、教育、经历、项目、技能、奖项、开源、论文、补充素材和未知顶层章节映射为通用素材；任意嵌套字段尽量保留在 `fields`，引用的本地附件复制到应用数据目录。
 
-```
-在素材库的 projects 里加一条，叫 XXX，内容是……
-```
+## 数据位置
 
-agent 会判断归属字段后写入，并告诉落在哪。拿不准归类的进 `extras`。
-证明材料（论文 PDF 等）放该 profile 目录的 `attachments/`，并在 `attachments`
-清单登记；论文同时在 `publications` 记一条。
-
-### 2. 工作空间本地补充素材（可选）
-
-默认位置：
+默认根目录：
 
 ```text
-<当前工作空间>/profiles/<user>/
-```
-
-这里放**这个项目或这个领域才需要的资料**，比如某类岗位的补充材料、论文附件、
-或从全局素材派生出的岗位方向版本。它不会替代全局素材，除非你明确让 agent
-这么用；两边冲突时，agent 会先问你，不会自动合并。
-
-### 3. 简历输出
-
-输出**永远在你调用 skill 的那个文件夹**下面，不会写回 skill 安装目录，也不会
-写到全局素材库：
-
-```text
-<当前工作空间>/output/<user>-<slug>-<日期>/resume.pdf
-```
-
-这样每次生成的简历都留在对应项目里，素材库继续作为长期事实源被复用。
-
-## 使用
-
-在你的工作目录里对 agent 说：
-
-```
-帮我做一份简历，投这个岗位：
-[粘贴 JD，或给 JD 链接]
-```
-
-agent 会先跑 `node scripts/resume.mjs find-profile [<user>]` 定位素材库
-（当前工作空间的 `profiles/` 优先，其次全局目录）。因为素材库在用户目录，
-换 agent（Claude Code / Codex / WorkBuddy）、换项目目录都不影响读取。
-
-同一份素材库也可用于非简历场景——问 agent「我做过哪些 RAG 项目」
-「我熟悉哪些技术栈」时，它会先读素材库再答，不会反问你已记录过的信息。
-
-首次使用时，agent 会引导你建立素材库：
-1. 你粘贴个人经历文本，或给出旧简历 / 资料的文件路径；
-2. agent 整理成全局素材库中的 `profile.yaml`，并请你提供证件照；
-3. 之后在任意工作空间只需给 JD，agent 读取素材库 → 裁剪改写 → 编译 →
-   在当前工作空间产出简历。
-
-匹配分析（命中 / 不足 / 建议）默认不主动产出，需要时直接问 agent 即可。
-
-## 目录结构
-
-```
-xiaocai-resume/
-├── SKILL.md                   # skill 定义（完整使用流程）
-├── AGENTS.md                  # 本仓库开发规则（辅助 skill 开发）
-├── contracts/                 # 契约层
-│   ├── profile.schema.json    # profile.yaml 结构定义
-│   ├── output-contract.md     # 输出目录命名、1 页、文件清单
-│   └── latex-rules.md         # 手写 tex 规范
+~/Library/Application Support/XiaocaiResume/
+├── resume.sqlite
+├── attachments/
 ├── templates/
-│   ├── resume.cls             # 排版模板（勿改）
-│   ├── skeleton.tex           # 简历骨架范本
-│   └── example.profile.yaml   # 示例素材库（虚构，教学用）
-└── scripts/                   # 确定性原语（agent 只调用）
-    ├── resume.mjs             # 跨平台 Node CLI（check-env / new-output / build / validate / check-profile）
-    └── check_profile.py       # 校验 profile.yaml（可选，需 pyyaml，经 check-profile 转发）
+└── drafts/
+    └── <resume-id>/
+        ├── resume.tex
+        ├── jd.txt
+        ├── photo.jpg        # 可选；PNG 保存为 photo.png
+        └── resume.pdf
 ```
 
-用户数据不会进入这个仓库：全局素材库在 `~/.agents/resume-builder/`，
-本地补充和简历输出在调用 skill 的工作空间。
+开发和测试可以隔离到临时目录：
 
-## Credits / 第三方组件
+```bash
+XIAOCAI_RESUME_HOME=/tmp/xiaocai-resume-dev swift run resume material list
+```
 
-- `templates/resume.cls` 改编自 Feng Kaiyu 的 "Another Resume Class"，保留原作者署名。若上游项目采用更严格的许可证，请遵循其条款；分发前建议确认其 License。
-- 其余代码与文档为本项目原创。
+SQLite 保存素材和简历书架元数据。模板目录、附件文件、每份简历的源文件、可选照片和 PDF 都保存在 app 数据目录。`render --out` 只是额外导出副本，可以省略。
 
-## License
+## CLI
 
-[MIT](LICENSE)
+成功时 `stdout` 只输出 JSON；失败时 `stderr` 输出 JSON，并返回非零状态。`resume --help` 是 agent 的接口说明，运行 CLI 不依赖 skill。可选的薄入口放在 `skills/xiaocai-resume/SKILL.md`，只帮助 agent 发现工具和遵守流程，不重复定义命令参数。
+
+```bash
+resume material list [--type <type>] [--tag <tag>] [--query <text>]
+resume material show <id>
+resume material add [--json <file>]
+resume material update <id> [--json <file>]
+resume material delete <id>
+resume material attach <id> <file>
+
+resume template list
+resume template show <id>
+resume template validate <id|path> [--preview <pdf>]
+resume template add <folder>
+resume template remove <id>
+
+resume render --template <id> --tex <file> [--jd <file>] [--title <text>] [--draft <id>] [--out <pdf>] [--photo <file|attachments/...>]
+resume draft list
+resume draft show [id]
+resume draft delete <id>
+
+resume sample load
+resume import-yaml <profile.yaml> [--replace]
+```
+
+`material add` / `material update` 未传 `--json` 时从 stdin 读 JSON。输入只需要包含要写的字段：
+
+```json
+{
+  "type": "project",
+  "title": "Storyplay",
+  "content": "- SQLite 管理工程状态\n- CLI 调用本地工具",
+  "fields": {
+    "period": "2026.01—至今",
+    "role": "个人项目"
+  },
+  "tags": ["agent", "video"],
+  "attachments": []
+}
+```
+
+`fields` 是任意 JSON 对象，不要求固定 schema。
+
+`render` 默认只写入 app 内部的简历书架，`--out` 可选。标题相同会覆盖已有简历，不同标题会新增一份；已有简历可用 `--draft <id>` 精确更新。删除立即生效，不保留恢复副本。
+
+`--photo` 可选，支持 JPG/PNG。编译时会统一命名为 `photo.jpg`（JPG/JPEG）或 `photo.png`（PNG），并随简历保存到 app 数据目录；同一份简历重渲染且不传 `--photo` 时复用已有照片。`attachments/...` 会解析到 app 的内部附件目录，其他值按本地文件路径解析。
+
+## 外部 Agent 流程
+
+Agent 的职责：
+
+1. 用 `resume material list/show` 读取事实库。
+2. 用 `resume template show <id>` 查看模板示例。
+3. 根据 JD 选材、改写并自己写一份 `.tex`。
+4. 调用 `resume render`，把 1 页 A4 简历放进 app 书架。
+
+渲染只读取模板、`.tex` 和可选 JD，不读取或修改素材库。模板验证、临时编译目录、页数和 A4 检查都在工具内完成；失败不会写出最终 PDF。
+
+Agent 最后只需要调用确定性渲染命令：
+
+```bash
+resume render \
+  --template default \
+  --tex /path/to/draft.tex \
+  --jd /path/to/jd.txt \
+  --photo attachments/photo.jpg \
+  --title "全栈开发工程师"
+```
+
+成功结果包含 `pages`、页面尺寸、简历 ID、app 内部 PDF 路径和可选导出路径。工具不会自动缩字号、删内容或改写文案。
+
+## 模板格式
+
+用户模板就是一个本地文件夹：
+
+```text
+my-template/
+├── template.json
+├── resume.cls
+├── example.tex
+└── assets/
+```
+
+`template.json`：
+
+```json
+{
+  "name": "我的单栏模板",
+  "description": "简短说明"
+}
+```
+
+要求：
+
+- 文件夹名就是模板 ID，只能使用字母、数字、点、下划线和连字符。
+- `resume.cls` 和 `example.tex` 必须存在。
+- `example.tex` 必须是合成内容，不能包含个人真实信息。
+- 添加模板和手工验证都会编译 `example.tex`，要求 1 页 A4。
+- 添加成功后复制到 `~/Library/Application Support/XiaocaiResume/templates/<id>/`。
+- 内置 `default` 模板只读，不能删除。
+
+模板只负责样式，不决定素材选择。切换模板时，agent 应参考新模板的 `example.tex` 重写 `.tex`。
+
+内置 `default` 模板提供两个可选宏：`\ResumeHeadline{...}` 在联系方式下方显示求职方向，`\ResumePhoto{photo.jpg}` 在标题区域右上角显示照片。使用照片时同时传入 `resume render --photo <file>`；不声明 `\ResumePhoto` 时保持无照片版式。
+
+## 测试
+
+```bash
+swift test
+```
+
+回归测试使用系统 `xelatex`，覆盖：
+
+- SQLite 素材 CRUD、搜索/标签过滤和任意 JSON 字段
+- 六条合成示例及自定义类型 `talk`
+- 内置模板验证、1 页 A4 尺寸
+- 多份简历书架、同名覆盖、指定 ID 更新、直接删除
+- 可选照片保存、同名重渲染复用和随草稿删除
+- 旧 `current` 简历迁移到书架
+- 渲染成功、可选外部导出、输出目录只留 PDF
+- LaTeX 编译失败和两页 PDF 不落盘
+- 用户模板添加、验证、移除
+- 旧 YAML 的嵌套事实和附件迁移
+
+## 仓库中的旧实现
+
+根目录 `SKILL.md`、`scripts/resume.mjs`、`contracts/` 和根目录 `templates/` 是从旧 skill 演进时保留的历史入口，供旧文档和迁移参考。新的 macOS app、Swift CLI 和 `ResumeCore` 不依赖它们；运行时不需要 Node.js。新的可选薄 skill 在 `skills/xiaocai-resume/SKILL.md`，它不是运行时依赖，也不保存用户数据。
+
+默认模板中的 `resume.cls` 来源于 Feng Kaiyu 的 `resume` class，原署名保留在 class 文件中。项目整体使用 MIT License，见 `LICENSE`。

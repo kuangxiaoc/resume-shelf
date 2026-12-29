@@ -3,6 +3,8 @@ name: xiaocai-resume
 description: 按 JD 从个人素材库生成针对性 1 页 A4 LaTeX 简历 PDF；也可在需要了解用户背景（技能/经历/项目/教育）时主动读取同一份素材库。跨 agent（Claude Code / Codex / WorkBuddy）。首次使用引导建立 profile.yaml，之后按 JD 裁剪改写、手写 tex、编译校验出 PDF。
 ---
 
+> **Legacy notice（2026-12-29）**：当前产品入口已经改为 macOS 原生 app + Swift CLI + SQLite。请先阅读根目录 `README.md` 和 `docs/baseline_sample.md`。本文件及旧 Node/YAML workflow 仅作历史参考，新的 `ResumeCore` 不依赖它们，也不需要 agent 加载这个 skill。
+
 # Resume Builder
 
 ## 它做什么

@@ -11,3 +11,10 @@ output/
 
 # 系统
 .DS_Store
+
+# SwiftPM
+.build/
+.swiftpm/
+
+# 本地构建产物
+dist/

@@ -1,19 +1,32 @@
 # Repository instructions
 
-This repository contains the `xiaocai-resume` skill. The complete, user-facing
-workflow is documented in `SKILL.md`; keep that file self-contained.
+This repository is the source of the macOS-native `Xiaocai Resume` workspace.
+The active implementation is the Swift package in `Sources/`; the root
+`SKILL.md`, `scripts/resume.mjs`, `contracts/`, and `templates/` are retained as
+legacy material and must not become a second runtime source of truth.
+
+## Product boundaries
+
+- The app and CLI share `ResumeCore`; the GUI must not maintain separate
+  persistence or validation logic.
+- SQLite is the only runtime source of truth for materials. Templates and
+  attachments live on the filesystem.
+- External dependencies are limited to system `xelatex` and an external agent.
+  Do not add model SDKs, network services, Electron/WebView shells, daemons,
+  telemetry, or background services.
+- Each resume on the GUI bookshelf is read-only. The external agent writes
+  `.tex`, while the tool stores named resumes in the app, compiles them, and
+  enforces one A4 page.
+- Do not add source-reference manifests, revision tracking, draft history,
+  archives, undo, automatic backups, or automatic regeneration.
+- Do not add real personal information or generated PDFs to the repository.
 
 ## Development rules
 
-- Keep the skill implementation free of real personal information.
-- User data belongs outside the skill repository. The default global profile
-  location is `~/.agents/resume-builder/profiles/`; workspace-local profiles
-  belong in `profiles/`, and generated resumes belong in `output/`. Workspace
-  data directories are ignored by Git.
-- Do not modify `templates/resume.cls` unless explicitly requested.
-- `scripts/` is now a single cross-platform Node CLI (`scripts/resume.mjs`,
-  standard library only) that replaces the old bash scripts; do not add bash
-  wrappers or extra npm dependencies. Keep scripts deterministic and preserve
-  their non-zero failure behavior.
-- When changing the workflow, update `SKILL.md`, `README.md`, and related
-  contracts together.
+- Keep `Sources/ResumeCore` free of AppKit/SwiftUI UI concerns.
+- CLI success output on `stdout` must remain valid JSON; failures go to
+  `stderr` with a non-zero exit.
+- Do not modify `templates/resume.cls` unless explicitly requested. The built-in
+  copy lives under `Sources/ResumeCore/Resources/templates/default/`.
+- When the workflow or interface changes, update `README.md`,
+  `docs/requirements_working_brief.md`, and `docs/baseline_sample.md` together.
