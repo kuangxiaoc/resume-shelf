@@ -9,7 +9,7 @@ bash "$ROOT/scripts/build-app.sh" "$CONFIGURATION"
 APP="$ROOT/dist/简历架.app"
 PLIST="$APP/Contents/Info.plist"
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PLIST")"
-DMG="$ROOT/dist/简历架-${VERSION}.dmg"
+DMG="$ROOT/dist/ResumeShelf-${VERSION}.dmg"
 STAGING="$ROOT/dist/.dmg-staging.$$"
 
 if [[ ! -d "$APP" ]]; then

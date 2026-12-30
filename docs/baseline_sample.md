@@ -158,7 +158,7 @@ templates/default/
 ## 7. 基线验收
 
 - 干净 clone 后可按 README 构建 macOS app 和 CLI；仓库没有真实个人数据。
-- 可用 `scripts/build-dmg.sh` 生成 `dist/简历架-<版本号>.dmg`；DMG 包含 app 和“应用程序”快捷入口。
+- 可用 `scripts/build-dmg.sh` 生成 `dist/ResumeShelf-<版本号>.dmg`；DMG 包含 app 和“应用程序”快捷入口。
 - `简历架.app` 内含 CLI 和模板资源；从 app 安装 `~/.local/bin/resume` 后，离开仓库目录也仍能使用。
 - GUI 能先阅读、搜索素材，点“编辑”后修改，并在确认后删除六条示例素材；自定义类型 `talk` 正常显示。
 - 素材库不显示重复的右侧预览；只有模板库显示常驻 PDF 预览。

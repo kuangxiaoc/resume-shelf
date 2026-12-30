@@ -91,7 +91,7 @@ private func run() throws {
     case "-h", "--help", "help":
         printHelp()
     case "--version", "version":
-        printJSON(["name": "xiaocai-resume", "version": "0.1.0"])
+        printJSON(["name": "xiaocai-resume", "version": "0.1.1"])
     case "material":
         try runMaterial(arguments)
     case "template":
@@ -417,7 +417,7 @@ private func printError(_ error: Error) {
 private func printHelp() {
     print(
         """
-        简历架 / resume 0.1.0
+        简历架 / resume 0.1.1
         本地简历工作台。数据库默认位于 ~/Library/Application Support/XiaocaiResume，
         可用 XIAOCAI_RESUME_HOME 指定其他目录。
 
