@@ -608,6 +608,27 @@ final class AppModel: ObservableObject {
         }
     }
 
+    func installCommandLineTool() -> String? {
+        do {
+            let installation = try CommandLineToolInstaller.install(
+                appBundleURL: Bundle.main.bundleURL
+            )
+            let linkPath = (installation.linkURL.path as NSString)
+                .abbreviatingWithTildeInPath
+            if installation.changed {
+                return """
+                已安装到 \(linkPath)。
+                终端里可以直接运行 resume --help。
+                以后如果移动了“简历架.app”，再点一次即可更新链接。
+                """
+            }
+            return "已经安装好了：\(linkPath)。"
+        } catch {
+            alertMessage = error.localizedDescription
+            return nil
+        }
+    }
+
     private func uniqueExportURL(for title: String, in directory: URL) -> URL {
         let invalid = CharacterSet(charactersIn: "/:\\?%*|\"<>")
             .union(.controlCharacters)

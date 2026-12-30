@@ -1,15 +1,15 @@
 ---
 name: xiaocai-resume
-description: 使用本机 Xiaocai Resume CLI 管理简历素材、查看或验证 LaTeX 模板，以及把 agent 编写的 .tex 渲染并存入 app 的 1 页 A4 简历书架。用于用户要求整理或更新简历素材、按岗位生成或修改简历、或管理简历书架时；不用于普通文档编辑。
+description: 使用本机简历架 CLI 管理简历素材、查看或验证 LaTeX 模板，以及把 agent 编写的 .tex 渲染并存入 app 的 1 页 A4 简历书架。用于用户要求整理或更新简历素材、按岗位生成或修改简历、或管理简历书架时；不用于普通文档编辑。
 ---
 
-# Xiaocai Resume
+# 简历架 / Resume Shelf
 
 这是原生 CLI 的薄调用入口。接口以 `resume --help` 为准，不读取旧的 Node/YAML skill workflow，也不把 YAML 再当素材库。
 
 ## 找到工具
 
-优先使用 PATH 中的 `resume`。找不到时，使用本仓库构建出的 `dist/bin/resume`；仍不存在就按仓库 `README.md` 构建。不要调用旧的 `scripts/resume.mjs`。
+优先使用 PATH 中的 `resume`。找不到时，检查 `~/.local/bin/resume`；仍不存在就请用户打开“简历架.app”，点击左侧栏底部的“安装命令行工具”。开发仓库中也可以使用 `dist/bin/resume`，但仍不存在就按仓库 `README.md` 构建。不要调用旧的 `scripts/resume.mjs`。
 
 ## 素材
 

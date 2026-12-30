@@ -40,19 +40,28 @@ public struct AppPaths: Sendable {
     }
 
     public var builtinTemplatesDir: URL? {
-        let bundleName = "xiaocai-resume_ResumeCore.bundle"
         var candidates: [URL] = []
+        if let executableURL = Bundle.main.executableURL,
+           let located = Self.locateBundledTemplates(fromExecutable: executableURL) {
+            return located
+        }
+        if let argument = CommandLine.arguments.first,
+           let located = Self.locateBundledTemplates(
+               fromExecutable: URL(fileURLWithPath: argument)
+           ) {
+            return located
+        }
         if let resourceURL = Bundle.main.resourceURL {
             candidates.append(resourceURL.appendingPathComponent("templates", isDirectory: true))
             candidates.append(
                 resourceURL
-                    .appendingPathComponent(bundleName, isDirectory: true)
+                    .appendingPathComponent(Self.resourceBundleName, isDirectory: true)
                     .appendingPathComponent("templates", isDirectory: true)
             )
         }
         candidates.append(
             Bundle.main.bundleURL
-                .appendingPathComponent(bundleName, isDirectory: true)
+                .appendingPathComponent(Self.resourceBundleName, isDirectory: true)
                 .appendingPathComponent("templates", isDirectory: true)
         )
         candidates.append(
@@ -63,6 +72,39 @@ public struct AppPaths: Sendable {
             return candidate
         }
         return Bundle.module.url(forResource: "templates", withExtension: nil)
+    }
+
+    static func locateBundledTemplates(fromExecutable executableURL: URL) -> URL? {
+        let resolvedExecutable = executableURL
+            .resolvingSymlinksInPath()
+            .standardizedFileURL
+        var directory = resolvedExecutable.deletingLastPathComponent()
+
+        for _ in 0..<6 {
+            let candidates = [
+                directory.appendingPathComponent("templates", isDirectory: true),
+                directory
+                    .appendingPathComponent(resourceBundleName, isDirectory: true)
+                    .appendingPathComponent("templates", isDirectory: true),
+                directory
+                    .appendingPathComponent("Resources", isDirectory: true)
+                    .appendingPathComponent("templates", isDirectory: true),
+                directory
+                    .appendingPathComponent("Resources", isDirectory: true)
+                    .appendingPathComponent(resourceBundleName, isDirectory: true)
+                    .appendingPathComponent("templates", isDirectory: true)
+            ]
+            if let found = candidates.first(where: Self.isDirectory) {
+                return found
+            }
+
+            let parent = directory.deletingLastPathComponent()
+            if parent.path == directory.path {
+                break
+            }
+            directory = parent
+        }
+        return nil
     }
 
     public func resolve(_ path: String) -> URL {
@@ -83,4 +125,6 @@ public struct AppPaths: Sendable {
             isDirectory: &isDirectory
         ) && isDirectory.boolValue
     }
+
+    private static let resourceBundleName = "xiaocai-resume_ResumeCore.bundle"
 }

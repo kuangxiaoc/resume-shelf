@@ -1,6 +1,6 @@
 # Repository instructions
 
-This repository is the source of the macOS-native `Xiaocai Resume` workspace.
+This repository is the source of the macOS-native `Resume Shelf`（简历架）workspace.
 The active implementation is the Swift package in `Sources/`; the root
 `SKILL.md`, `scripts/resume.mjs`, `contracts/`, and `templates/` are retained as
 legacy material and must not become a second runtime source of truth.

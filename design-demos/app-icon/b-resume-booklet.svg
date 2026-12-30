@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="512" y1="84" x2="512" y2="940" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2A67CE"/>
+      <stop offset="1" stop-color="#163B82"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="translate(266 210) rotate(51) scale(720)">
+      <stop offset="0" stop-color="#7AAAF1" stop-opacity=".52"/>
+      <stop offset="1" stop-color="#1A4B9F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F4EFE4"/>
+    </linearGradient>
+    <linearGradient id="paperBack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F2E2BD"/>
+      <stop offset="1" stop-color="#D8C59D"/>
+    </linearGradient>
+    <linearGradient id="coral" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FA7960"/>
+      <stop offset="1" stop-color="#D94A35"/>
+    </linearGradient>
+    <filter id="outer" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="20" stdDeviation="24" flood-color="#091D43" flood-opacity=".36"/>
+    </filter>
+    <filter id="paperShadow" x="-30%" y="-20%" width="170%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="17" flood-color="#071B42" flood-opacity=".34"/>
+    </filter>
+    <clipPath id="bodyClip">
+      <rect x="84" y="84" width="856" height="856" rx="194"/>
+    </clipPath>
+    <clipPath id="frontPage">
+      <rect x="278" y="190" width="468" height="614" rx="42"/>
+    </clipPath>
+  </defs>
+
+  <g filter="url(#outer)">
+    <rect x="84" y="84" width="856" height="856" rx="194" fill="url(#bg)"/>
+  </g>
+  <g clip-path="url(#bodyClip)">
+    <rect x="84" y="84" width="856" height="856" fill="url(#glow)"/>
+    <g filter="url(#paperShadow)">
+      <rect x="278" y="242" width="448" height="552" rx="40" fill="#9AD2E5" opacity=".72" transform="rotate(-7 502 518)"/>
+      <rect x="298" y="214" width="432" height="572" rx="40" fill="url(#paperBack)" transform="rotate(6 514 500)"/>
+      <rect x="278" y="190" width="468" height="614" rx="42" fill="url(#paper)"/>
+    </g>
+
+    <g clip-path="url(#frontPage)">
+      <path d="M652 190h94v99z" fill="#DED3C0"/>
+      <path d="M652 190v99h94" fill="none" stroke="#C7BAA5" stroke-width="4"/>
+
+      <rect x="334" y="296" width="146" height="174" rx="28" fill="#D8E7F8"/>
+      <circle cx="407" cy="354" r="31" fill="#6D9BD8"/>
+      <path d="M352 456c9-45 101-45 110 0" fill="#6D9BD8"/>
+
+      <rect x="510" y="306" width="184" height="30" rx="15" fill="#1D355D"/>
+      <rect x="510" y="356" width="124" height="17" rx="8.5" fill="#EE654C"/>
+      <rect x="510" y="401" width="166" height="12" rx="6" fill="#A8B4C6"/>
+
+      <rect x="332" y="510" width="360" height="3" rx="1.5" fill="#E1D8C8"/>
+      <rect x="334" y="548" width="332" height="14" rx="7" fill="#B9C1CE"/>
+      <rect x="334" y="588" width="280" height="14" rx="7" fill="#C4CBD6"/>
+      <rect x="334" y="628" width="346" height="14" rx="7" fill="#B9C1CE"/>
+      <rect x="334" y="668" width="232" height="14" rx="7" fill="#C4CBD6"/>
+    </g>
+
+    <path d="M592 730h58v120l-29-24-29 24z" fill="url(#coral)"/>
+    <rect x="84" y="84" width="856" height="856" rx="194" fill="none" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="4"/>
+  </g>
+</svg>

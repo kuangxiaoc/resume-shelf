@@ -43,11 +43,12 @@ struct RootView: View {
 
 private struct SidebarView: View {
     @EnvironmentObject private var model: AppModel
+    @State private var commandLineNotice: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Xiaocai Resume")
+                Text("简历架")
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                 Text("本地简历工作台")
                     .font(.caption)
@@ -89,6 +90,51 @@ private struct SidebarView: View {
             .padding(.horizontal, 10)
 
             Spacer()
+
+            Button {
+                commandLineNotice = model.installCommandLineTool()
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "terminal")
+                        .font(.system(size: 13, weight: .medium))
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("安装命令行工具")
+                            .font(.system(size: 12, weight: .medium))
+                        Text("供外部 agent 使用")
+                            .font(.system(size: 10))
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                }
+                .padding(.horizontal, 9)
+                .padding(.vertical, 7)
+                .background(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(Color.primary.opacity(0.06))
+                )
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 10)
+            .padding(.bottom, 12)
+            .help("把 resume 命令安装到 ~/.local/bin，供外部 agent 使用")
+            .alert(
+                "命令行工具",
+                isPresented: Binding(
+                    get: { commandLineNotice != nil },
+                    set: { presented in
+                        if !presented {
+                            commandLineNotice = nil
+                        }
+                    }
+                )
+            ) {
+                Button("好", role: .cancel) {
+                    commandLineNotice = nil
+                }
+            } message: {
+                Text(commandLineNotice ?? "")
+            }
 
             VStack(alignment: .leading, spacing: 5) {
                 Label("SQLite 本地存储", systemImage: "internaldrive")

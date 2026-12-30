@@ -1,8 +1,10 @@
-# 小菜简历 / Xiaocai Resume
+# 简历架 / Resume Shelf
 
 一个 macOS 原生的本地简历工作台：人用 GUI 管理长期素材、LaTeX 模板和简历书架，外部 agent 通过 CLI 读取素材、写 `.tex`，工具调用系统 `xelatex` 生成 1 页 A4 PDF。
 
 它不是简历生成模型，也不内置 prompt。工具本身不调用模型、不联网、不常驻后台；外部依赖只有系统 LaTeX 和一个能执行命令的 agent。
+
+App 显示名是“简历架”；CLI 命令仍为 `resume`，本地数据目录仍为 `~/Library/Application Support/XiaocaiResume`，保证已有素材和简历无需迁移。
 
 ## 边界
 
@@ -64,10 +66,15 @@ swift run resume --help
 
 ```bash
 bash scripts/build-app.sh release
-open "dist/Xiaocai Resume.app"
+open "dist/简历架.app"
 ```
 
-脚本同时生成可独立运行的 CLI：
+打包后的 `简历架.app` 已经包含 GUI、CLI 和模板资源。长期使用只需要把
+`dist/简历架.app` 移到“应用程序”；首次打开 app 后，点击左侧栏底部的
+“安装命令行工具”，它会在 `~/.local/bin/resume` 建立指向当前 app 的链接。
+之后 agent 就可以直接运行 `resume`。如果以后移动了 app，再点一次即可更新链接。
+
+构建脚本仍会在开发目录生成一份独立 CLI：
 
 ```bash
 dist/bin/resume --help
@@ -79,7 +86,7 @@ dist/bin/resume --help
 swift run ResumeApp
 ```
 
-`scripts/build-app.sh` 会把可执行文件、`Info.plist` 和默认模板资源一起放进 `dist/Xiaocai Resume.app`，并做本地 ad-hoc 签名。关闭最后一个窗口后进程退出。
+`scripts/build-app.sh` 会把 GUI、`Contents/Helpers/resume`、`Info.plist`、App 图标和默认模板资源一起放进 `dist/简历架.app`，并做本地 ad-hoc 签名。关闭最后一个窗口后进程退出。
 
 ## 首次使用
 
@@ -96,6 +103,7 @@ swift run ResumeApp
 - **素材库**：默认先阅读，列表只看标题和正文摘要；点“编辑”后才出现输入框，日常主要改标题和正文。类型、标签、附件与完整扩展字段收在筛选或“更多设置”里，不需要先面对 JSON；“更多信息”和“更多设置”的整行都可点击展开。空库不会自动写入虚构数据；可以显式点击“载入虚构示例”，加载六条基线样本。
 - **模板库**：左侧查看内置和用户模板，右侧直接看 `example.tex` 编译出的 PDF；顶部可验证、从本地文件夹添加或移除用户模板。中间不保留模板详情栏，模板文件本身用 Finder/编辑器维护。
 - **简历**：像 Apple Books 一样用 PDF 第一页做封面，点开进入只读阅读器。阅读器里的“导出”按钮会直接复制到 macOS 默认“下载”目录，重名时自动加序号。需要改措辞时，在外部 agent 对话里反馈；agent 重新 render 后点“刷新”。
+- **命令行工具**：左侧栏底部的“安装命令行工具”是一次性入口，只创建 `~/.local/bin/resume` 软链；不会安装后台服务，也不会自动反复运行。
 
 ### 迁移旧 `profile.yaml`
 

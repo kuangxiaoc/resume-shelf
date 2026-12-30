@@ -7,7 +7,7 @@ struct XiaocaiResumeApp: App {
     @StateObject private var model = AppModel()
 
     var body: some Scene {
-        WindowGroup {
+        WindowGroup("简历架") {
             RootView()
                 .environmentObject(model)
                 .frame(minWidth: 1180, minHeight: 720)

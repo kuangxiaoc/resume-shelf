@@ -209,6 +209,113 @@ final class ResumeCoreTests {
     }
 
     @Test
+    func bundledTemplatesResolveFromAppHelperAndSymlink() throws {
+        let app = root.appendingPathComponent("简历架.app", isDirectory: true)
+        let helper = app.appendingPathComponent(
+            "Contents/Helpers/resume",
+            isDirectory: false
+        )
+        let templates = app.appendingPathComponent(
+            "Contents/Resources/templates",
+            isDirectory: true
+        )
+        try FileManager.default.createDirectory(
+            at: helper.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        try FileManager.default.createDirectory(
+            at: templates.appendingPathComponent("default"),
+            withIntermediateDirectories: true
+        )
+        try Data("helper".utf8).write(to: helper)
+
+        let link = root.appendingPathComponent("bin/resume", isDirectory: false)
+        try FileManager.default.createDirectory(
+            at: link.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        try FileManager.default.createSymbolicLink(
+            at: link,
+            withDestinationURL: helper
+        )
+
+        let located = try #require(
+            AppPaths.locateBundledTemplates(fromExecutable: link)
+        )
+        #expect(located.standardizedFileURL == templates.standardizedFileURL)
+    }
+
+    @Test
+    func commandLineToolInstallerCreatesAndRefreshesOwnedLink() throws {
+        func makeApp(_ name: String, helperText: String) throws -> (URL, URL) {
+            let app = root.appendingPathComponent("\(name).app", isDirectory: true)
+            let helper = app.appendingPathComponent(
+                "Contents/Helpers/resume",
+                isDirectory: false
+            )
+            try FileManager.default.createDirectory(
+                at: helper.deletingLastPathComponent(),
+                withIntermediateDirectories: true
+            )
+            try Data(helperText.utf8).write(to: helper)
+            try FileManager.default.setAttributes(
+                [.posixPermissions: 0o755],
+                ofItemAtPath: helper.path
+            )
+            return (app, helper)
+        }
+
+        let home = root.appendingPathComponent("home", isDirectory: true)
+        let (firstApp, firstHelper) = try makeApp("First", helperText: "first")
+        let first = try CommandLineToolInstaller.install(
+            appBundleURL: firstApp,
+            homeDirectory: home
+        )
+        #expect(first.changed)
+        #expect(
+            try FileManager.default.destinationOfSymbolicLink(
+                atPath: first.linkURL.path
+            ) == firstHelper.path
+        )
+
+        let unchanged = try CommandLineToolInstaller.install(
+            appBundleURL: firstApp,
+            homeDirectory: home
+        )
+        #expect(!unchanged.changed)
+
+        let (secondApp, secondHelper) = try makeApp("Second", helperText: "second")
+        let refreshed = try CommandLineToolInstaller.install(
+            appBundleURL: secondApp,
+            homeDirectory: home
+        )
+        #expect(refreshed.changed)
+        #expect(
+            try FileManager.default.destinationOfSymbolicLink(
+                atPath: refreshed.linkURL.path
+            ) == secondHelper.path
+        )
+
+        let occupiedHome = root.appendingPathComponent("occupied-home", isDirectory: true)
+        let occupiedLink = occupiedHome.appendingPathComponent(
+            ".local/bin/resume",
+            isDirectory: false
+        )
+        try FileManager.default.createDirectory(
+            at: occupiedLink.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        try Data("other tool".utf8).write(to: occupiedLink)
+        #expect(throws: ResumeError.self) {
+            try CommandLineToolInstaller.install(
+                appBundleURL: secondApp,
+                homeDirectory: occupiedHome
+            )
+        }
+        #expect(try Data(contentsOf: occupiedLink) == Data("other tool".utf8))
+    }
+
+    @Test
     func renderManagesNamedResumesOnTheShelf() throws {
         guard requireXeLaTeX() else { return }
         let workspace = try makeWorkspace()

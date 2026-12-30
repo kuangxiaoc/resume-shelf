@@ -14,22 +14,29 @@ if [[ ! -d "$RESOURCE_BUNDLE" ]]; then
   exit 1
 fi
 
-APP="$ROOT/dist/Xiaocai Resume.app"
-STAGING="$ROOT/dist/.Xiaocai Resume.app.$$"
+APP="$ROOT/dist/简历架.app"
+STAGING="$ROOT/dist/.简历架.app.$$"
+LEGACY_APP="$ROOT/dist/Xiaocai Resume.app"
 CLI_DIR="$ROOT/dist/bin"
 trap 'rm -rf "$STAGING"' EXIT
 
 rm -rf "$STAGING"
-mkdir -p "$STAGING/Contents/MacOS" "$STAGING/Contents/Resources"
+mkdir -p "$STAGING/Contents/MacOS" "$STAGING/Contents/Helpers" "$STAGING/Contents/Resources"
 cp "$BIN_DIR/ResumeApp" "$STAGING/Contents/MacOS/XiaocaiResume"
+cp "$BIN_DIR/resume" "$STAGING/Contents/Helpers/resume"
+chmod 755 "$STAGING/Contents/Helpers/resume"
 cp -R "$RESOURCE_BUNDLE" "$STAGING/Contents/Resources/"
 cp -R "$RESOURCE_BUNDLE/templates" "$STAGING/Contents/Resources/templates"
+cp "$ROOT/Support/AppIcon.icns" "$STAGING/Contents/Resources/AppIcon.icns"
 cp "$ROOT/Support/Info.plist" "$STAGING/Contents/Info.plist"
 codesign --force --deep --sign - "$STAGING" >/dev/null 2>&1 || true
 
 mkdir -p "$ROOT/dist"
 rm -rf "$APP"
 mv "$STAGING" "$APP"
+if [[ -d "$LEGACY_APP" ]]; then
+  rm -rf "$LEGACY_APP"
+fi
 trap - EXIT
 
 mkdir -p "$CLI_DIR"

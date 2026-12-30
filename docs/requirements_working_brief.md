@@ -1,4 +1,4 @@
-# xiaocai-resume 需求整理（工作稿）
+# 简历架 / Resume Shelf 需求整理（工作稿）
 
 - 作者：kuangxiaoc
 - 日期：2026-12-29
@@ -108,6 +108,7 @@
 - 内容溢出时返回结构化错误，不自动缩字号。
 - app 内部保留 `.tex` 和 PDF 供继续修改与阅读；`--out` 可选导出到外部，临时编译产物清理。
 - CLI 输出机器可读 JSON；错误非零退出；另提供 schema/help，让 agent 不依赖 skill 也能知道接口。
+- CLI 随 app 一起打包在 `简历架.app/Contents/Helpers/resume`，不再依赖仓库路径；GUI 提供一次性的“安装命令行工具”入口，在 `~/.local/bin/resume` 建立软链。
 
 CLI 形态（已实现）：
 
@@ -216,6 +217,7 @@ resume draft delete <id>
 ### FR-05 Agent 接口
 
 - CLI 是 agent 的正式接口。
+- 正式安装只需要 `简历架.app`；app 内含 CLI，用户在侧栏点一次“安装命令行工具”即可让外部 agent 通过 PATH 调用 `resume`。
 - 默认输出结构化 JSON；`stdout` 不混入无关日志。
 - 提供 `--help` 和 schema/示例，agent 可以自描述地发现接口。
 - 不要求 agent 安装或加载 skill 才能使用。
@@ -228,6 +230,7 @@ resume draft delete <id>
 - 素材库不显示单独的右侧素材预览，避免和中间阅读区重复。
 - 关闭窗口即退出，不做后台服务。
 - 人不手动拼简历；简历页像 Apple Books 一样用书架浏览、点封面进入只读 PDF 阅读器。
+- 侧栏底部提供一次性的“安装命令行工具”入口，让用户不必保留仓库或手动管理 `dist/bin`。
 
 ### FR-07 迁移
 
