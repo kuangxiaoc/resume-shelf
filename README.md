@@ -4,11 +4,15 @@
 
 # 简历架 / Resume Shelf
 
-一个 macOS 原生的本地简历工作台：人用 GUI 管理长期素材、LaTeX 模板和简历书架，外部 agent 通过 CLI 读取素材、写 `.tex`，工具调用系统 `xelatex` 生成 1 页 A4 PDF。
+**简历架（Resume Shelf）是一款开源的 macOS 本地简历管理工具**：集中管理长期简历素材、LaTeX 模板和不同岗位的简历，用 Apple Books 风格的书架预览和阅读 PDF。
+
+所有素材、模板和简历都保存在本地 SQLite 和文件系统，不需要账号、云同步或网络服务。外部 agent 可以通过 `resume` CLI 读取素材、编写 LaTeX，并生成 1 页 A4 简历。
 
 它不是简历生成模型，也不内置 prompt。工具本身不调用模型、不联网、不常驻后台；外部依赖只有系统 LaTeX 和一个能执行命令的 agent。
 
-App 显示名是“简历架”；CLI 命令仍为 `resume`，本地数据目录仍为 `~/Library/Application Support/XiaocaiResume`，保证已有素材和简历无需迁移。
+[下载 macOS 版](https://github.com/kuangxiaoc/resume-shelf/releases/latest) · [界面预览](#界面预览) · [命令行接口](#cli) · [MIT License](LICENSE)
+
+App 显示名是“简历架”；CLI 命令是 `resume`，本地数据目录为 `~/Library/Application Support/XiaocaiResume`。
 
 ## 界面预览
 
@@ -16,13 +20,28 @@ App 显示名是“简历架”；CLI 命令仍为 `resume`，本地数据目录
 
 ### 简历书架
 
-![简历书架](docs/assets/resume-shelf.png)
+![简历架 macOS 简历管理工具的简历书架界面，展示多份不同岗位的简历](docs/assets/resume-shelf.png)
 
 ### 素材库
 
-![素材库](docs/assets/material-library.png)
+![简历架 macOS 本地简历素材库界面，展示 SQLite 中管理的虚构素材](docs/assets/material-library.png)
 
-## 边界
+## 适合谁
+
+适合：
+
+- 需要长期维护一份简历素材库，又不想把内容散落在多个文档里。
+- 想用 LaTeX 模板生成 1 页 A4 PDF，并按岗位把多份简历集中放进书架。
+- 希望素材和简历保存在本地，不需要账号、云同步或后台常驻服务。
+- 愿意让外部 agent 读写素材和 `.tex`，同时由确定性的 CLI 负责校验和编译。
+
+不适合：
+
+- 需要在线协作、多端同步、自动投递或投递记录。
+- 想要内置 AI 对话、自动改写，或 Word 式可视化排版。
+- 使用 Windows / Linux，或希望工具自己安装和管理 TeX 环境。
+
+## 产品边界
 
 - 单用户、本地、自用；代码开源，别人可以自行构建。
 - v1 只支持 macOS 14 及以上，不提供 Windows/Linux 适配层。
@@ -63,54 +82,7 @@ sudo tlmgr install collection-langchinese enumitem footmisc
 
 可以通过 `XELATEX` 环境变量指定其他 `xelatex` 路径。
 
-## 构建与运行
-
-在仓库根目录执行：
-
-```bash
-swift build
-swift test
-```
-
-CLI：
-
-```bash
-swift run resume --help
-```
-
-原生 app：
-
-```bash
-bash scripts/build-app.sh release
-open "dist/简历架.app"
-```
-
-打包后的 `简历架.app` 已经包含 GUI、CLI 和模板资源。长期使用只需要把
-`dist/简历架.app` 移到“应用程序”；首次打开 app 后，点击左侧栏底部的
-“安装命令行工具”，它会在 `~/.local/bin/resume` 建立指向当前 app 的链接。
-之后 agent 就可以直接运行 `resume`。如果以后移动了 app，再点一次即可更新链接。
-
-构建脚本仍会在开发目录生成一份独立 CLI：
-
-```bash
-dist/bin/resume --help
-```
-
-也可以直接运行 SwiftUI executable：
-
-```bash
-swift run ResumeApp
-```
-
-`scripts/build-app.sh` 会把 GUI、`Contents/Helpers/resume`、`Info.plist`、App 图标和默认模板资源一起放进 `dist/简历架.app`，并做本地 ad-hoc 签名。关闭最后一个窗口后进程退出。
-
-生成可分发的 DMG：
-
-```bash
-bash scripts/build-dmg.sh release
-```
-
-输出为 `dist/简历架-<版本号>.dmg`，里面是 `简历架.app` 和“应用程序”快捷入口。当前由本地 ad-hoc 签名，不含 Developer ID 签名和 Apple 公证；从网络下载这份 DMG 的 Mac 第一次打开时，需要在“系统设置 → 隐私与安全性”里点“仍要打开”。DMG 本身只是分发容器，不改变 app 数据目录或 CLI 的工作方式。
+App 不在启动时检测或自动安装 LaTeX；外部 agent 可以用 `resume doctor` 获取 `xelatex`、`kpsewhich` 和内置模板常用宏包的事实，再自行判断处理方式。
 
 ## 首次使用
 
@@ -129,21 +101,35 @@ bash scripts/build-dmg.sh release
 - **简历**：像 Apple Books 一样用 PDF 第一页做封面，点开进入只读阅读器。阅读器里的“导出”按钮会直接复制到 macOS 默认“下载”目录，重名时自动加序号。需要改措辞时，在外部 agent 对话里反馈；agent 重新 render 后点“刷新”。
 - **命令行工具**：左侧栏底部的“安装命令行工具”是一次性入口，只创建 `~/.local/bin/resume` 软链；不会安装后台服务，也不会自动反复运行。
 
-### 迁移旧 `profile.yaml`
+## 常见问题
 
-旧 YAML 只作为一次性迁移输入，不会成为运行时主存储。迁移不会修改原文件：
+### 简历架是什么？
 
-```bash
-resume import-yaml /path/to/profile.yaml
-```
+简历架（Resume Shelf）是一个开源的 macOS 本地简历管理工具，用来维护简历素材、管理 LaTeX 模板、按岗位保存多份简历，并通过书架式界面阅读和导出 PDF。
 
-默认只允许导入到空素材库。只有在明确要丢弃现有素材时，才使用：
+### 数据保存在哪里？需要联网吗？
 
-```bash
-resume import-yaml /path/to/profile.yaml --replace
-```
+素材和简历元数据保存在本地 SQLite 数据库，模板、附件、`.tex` 和 PDF 保存在本地数据目录。工具不调用模型、不联网、不常驻后台，也不需要账号。
 
-迁移会把 `meta`、教育、经历、项目、技能、奖项、开源、论文、补充素材和未知顶层章节映射为通用素材；任意嵌套字段尽量保留在 `fields`，引用的本地附件复制到应用数据目录。
+### 它和在线简历平台有什么区别？
+
+简历架是本地优先的桌面工具：不托管云端账号，不做在线协作和自动投递，重点是长期素材库、LaTeX 模板管理、简历书架，以及给外部 agent 使用的 `resume` CLI。
+
+### 外部 agent 如何修改简历？
+
+agent 先通过 CLI 读取素材和模板示例，自己编写 `.tex`，再调用 `resume render`。工具负责调用系统 `xelatex`、检查编译错误和 1 页 A4 页面，并把结果存入 app 内部书架。
+
+### 为什么需要系统 LaTeX？
+
+模板和简历正文使用 LaTeX，PDF 由系统 `xelatex` 编译。App 不会自动安装 TeX Live；环境不确定时，agent 可以用 `resume doctor` 查看缺失项，再由用户决定是否安装。
+
+### 素材修改后，已有简历会自动更新吗？
+
+不会。素材变化不会自动改写或重新生成已有简历；用户需要时再让 agent 重新选材、改写和调用渲染。删除就是删除，不保留归档、历史版本或撤销。
+
+### 支持 Windows、Linux 或 Word 吗？
+
+v1 只支持 macOS 14 及以上，使用 LaTeX 输出 PDF，不提供 Windows/Linux 适配或 Word 式排版。
 
 ## 数据位置
 
@@ -195,7 +181,6 @@ resume draft delete <id>
 
 resume doctor
 resume sample load
-resume import-yaml <profile.yaml> [--replace]
 ```
 
 `material add` / `material update` 未传 `--json` 时从 stdin 读 JSON。输入只需要包含要写的字段：
@@ -297,10 +282,11 @@ swift test
 - 渲染成功、可选外部导出、输出目录只留 PDF
 - LaTeX 编译失败和两页 PDF 不落盘
 - 用户模板添加、验证、移除
-- 旧 YAML 的嵌套事实和附件迁移
 
 ## 仓库中的旧实现
 
 根目录 `SKILL.md`、`scripts/resume.mjs`、`contracts/` 和根目录 `templates/` 是从旧 skill 演进时保留的历史入口，供旧文档和迁移参考。新的 macOS app、Swift CLI 和 `ResumeCore` 不依赖它们；运行时不需要 Node.js。新的可选薄 skill 在 `skills/xiaocai-resume/SKILL.md`，它不是运行时依赖，也不保存用户数据。
+
+## License
 
 默认模板中的 `resume.cls` 来源于 Feng Kaiyu 的 `resume` class，原署名保留在 class 文件中。项目整体使用 MIT License，见 `LICENSE`。
