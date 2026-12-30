@@ -209,6 +209,20 @@ final class ResumeCoreTests {
     }
 
     @Test
+    func environmentDiagnosticsReportsFactsForAgent() throws {
+        guard requireXeLaTeX() else { return }
+        let report = ResumeEnvironment.inspect()
+        #expect(report.xelatex.available)
+        #expect(report.xelatex.path != nil)
+        #expect(report.xelatex.version != nil)
+        #expect(report.kpsewhich.available)
+        #expect(
+            report.builtinTemplatePackages.first(where: { $0.name == "ctexart.cls" })?
+                .available == true
+        )
+    }
+
+    @Test
     func bundledTemplatesResolveFromAppHelperAndSymlink() throws {
         let app = root.appendingPathComponent("简历架.app", isDirectory: true)
         let helper = app.appendingPathComponent(

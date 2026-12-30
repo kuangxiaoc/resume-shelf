@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/app-icon.png" width="128" alt="简历架 App 图标">
+</p>
+
 # 简历架 / Resume Shelf
 
 一个 macOS 原生的本地简历工作台：人用 GUI 管理长期素材、LaTeX 模板和简历书架，外部 agent 通过 CLI 读取素材、写 `.tex`，工具调用系统 `xelatex` 生成 1 页 A4 PDF。
@@ -5,6 +9,18 @@
 它不是简历生成模型，也不内置 prompt。工具本身不调用模型、不联网、不常驻后台；外部依赖只有系统 LaTeX 和一个能执行命令的 agent。
 
 App 显示名是“简历架”；CLI 命令仍为 `resume`，本地数据目录仍为 `~/Library/Application Support/XiaocaiResume`，保证已有素材和简历无需迁移。
+
+## 界面预览
+
+以下截图使用完全虚构的演示数据：12 份虚构候选人简历和 11 条虚构素材，不来自任何真实个人。
+
+### 简历书架
+
+![简历书架](docs/assets/resume-shelf.png)
+
+### 素材库
+
+![素材库](docs/assets/material-library.png)
 
 ## 边界
 
@@ -177,6 +193,7 @@ resume draft list
 resume draft show [id]
 resume draft delete <id>
 
+resume doctor
 resume sample load
 resume import-yaml <profile.yaml> [--replace]
 ```
@@ -202,6 +219,8 @@ resume import-yaml <profile.yaml> [--replace]
 `render` 默认只写入 app 内部的简历书架，`--out` 可选。标题相同会覆盖已有简历，不同标题会新增一份；已有简历可用 `--draft <id>` 精确更新。删除立即生效，不保留恢复副本。
 
 `--photo` 可选，支持 JPG/PNG。编译时会统一命名为 `photo.jpg`（JPG/JPEG）或 `photo.png`（PNG），并随简历保存到 app 数据目录；同一份简历重渲染且不传 `--photo` 时复用已有照片。`attachments/...` 会解析到 app 的内部附件目录，其他值按本地文件路径解析。
+
+`resume doctor` 只报告环境事实：`xelatex` 路径和版本、`kpsewhich` 是否可用，以及内置模板常用宏包是否存在。它不安装软件、不修改环境，也不替 agent 判断怎么处理；agent 根据 JSON 结果决定是否需要让用户补装 TeX Live 或缺失宏包。
 
 ## 外部 Agent 流程
 

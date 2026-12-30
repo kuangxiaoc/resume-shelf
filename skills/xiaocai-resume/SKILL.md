@@ -22,10 +22,11 @@ description: 使用本机简历架 CLI 管理简历素材、查看或验证 LaTe
 
 1. 读取相关素材和当前模板的 `example.tex`。
 2. 只根据素材中的事实选材、排序和改写，由 agent 自己编写 `.tex`。
-3. 调用 `resume render`，并传入明确的 `--title`。结果默认只存入 app 内部书架，不需要 `--out`；只有用户明确要导出文件时再加。
-4. 需要照片时，在 `.tex` 中声明 `\ResumePhoto{photo.jpg}` 或 `\ResumePhoto{photo.png}`，并给 `render` 传入 `--photo <本地文件|attachments/...>`；JPG/JPEG 会被命名为 `photo.jpg`，PNG 会被命名为 `photo.png`。不需要时不要添加照片。
-5. 编译失败或超过 1 页 A4 时，读取错误并修改 `.tex` 后重试；优先删减低相关内容，不要靠极端缩小字号硬塞。
-6. 告诉用户简历标题，让用户在 app 的“简历”书架里点“刷新”，再点封面进入阅读器。
+3. 环境不确定，或编译报找不到 `xelatex`/宏包时，先调用 `resume doctor` 获取事实，再由你判断缺项和处理方式；不要擅自安装软件或修改系统环境。
+4. 调用 `resume render`，并传入明确的 `--title`。结果默认只存入 app 内部书架，不需要 `--out`；只有用户明确要导出文件时再加。
+5. 需要照片时，在 `.tex` 中声明 `\ResumePhoto{photo.jpg}` 或 `\ResumePhoto{photo.png}`，并给 `render` 传入 `--photo <本地文件|attachments/...>`；JPG/JPEG 会被命名为 `photo.jpg`，PNG 会被命名为 `photo.png`。不需要时不要添加照片。
+6. 编译失败或超过 1 页 A4 时，读取错误并修改 `.tex` 后重试；优先删减低相关内容，不要靠极端缩小字号硬塞。
+7. 告诉用户简历标题，让用户在 app 的“简历”书架里点“刷新”，再点封面进入阅读器。
 
 同名 `render` 覆盖书架中的那份，不同标题新增一份；可用 `resume draft list` 查看现有简历，用 `resume draft delete <id>` 删除。素材变化不会自动重生成简历；只在用户要求时重新生成。不要添加源引用清单、素材 ID 清单或修订号，也不要在书架里新增版本历史。
 

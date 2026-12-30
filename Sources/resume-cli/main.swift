@@ -100,6 +100,8 @@ private func run() throws {
         try runRender(arguments)
     case "draft":
         try runDraft(arguments)
+    case "doctor":
+        try runDoctor(arguments)
     case "sample":
         try runSample(arguments)
     case "import-yaml":
@@ -306,6 +308,11 @@ private func runDraft(_ initial: [String]) throws {
     }
 }
 
+private func runDoctor(_ arguments: [String]) throws {
+    try requireNoArguments(arguments, command: "doctor")
+    printJSON(ResumeEnvironment.inspect())
+}
+
 private func runSample(_ initial: [String]) throws {
     guard initial == ["load"] else {
         throw CLIError(code: "invalid_arguments", message: "用法：resume sample load")
@@ -434,6 +441,9 @@ private func printHelp() {
           resume draft list
           resume draft show [id]
           resume draft delete <id>
+
+        环境诊断：
+          resume doctor
 
         示例与迁移：
           resume sample load

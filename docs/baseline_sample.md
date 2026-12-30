@@ -165,6 +165,7 @@ templates/default/
 - SQLite 是唯一主存储；YAML 只用于迁移输入或导出。
 - 模板列表能显示 `default` 和新增模板；模板示例验证为 1 页 A4。
 - Agent 能通过 CLI 读取素材、读取模板示例、写 `.tex` 并调用 `render`。
+- 环境不确定时，agent 可以调用 `resume doctor` 获取 `xelatex`、版本和内置模板宏包的事实，并自行判断处理方式；GUI 不常驻检测环境。
 - 安装可选薄 skill 后，agent 能找到同一个 CLI 并按同一流程调用；移除 skill 也不影响 CLI 功能。
 - 生成结果为 1 页 A4 PDF；不传 `--out` 时也完整存进 app 内部书架。
 - `--photo` 能把本地 JPG/PNG 随 `.tex` 一起编译并保存；同名重渲染未传照片时复用已有照片，删除简历时一起删除。

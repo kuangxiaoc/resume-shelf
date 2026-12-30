@@ -129,7 +129,11 @@ resume render --template <id> --tex draft.tex [--jd jd.txt] [--title <title>] [-
 resume draft list
 resume draft show [id]
 resume draft delete <id>
+
+resume doctor
 ```
+
+LaTeX 环境不在 GUI 中做常驻检测；`resume doctor` 输出 `xelatex`、`kpsewhich` 和内置模板常用宏包的事实，由外部 agent 判断缺项和处理方式。
 
 ### 2.6 GUI
 
