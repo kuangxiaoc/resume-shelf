@@ -48,7 +48,7 @@
 - 素材库只放简历事实（教育、经历、项目、技能、奖项、论文、开源等）；不放 JD、投递记录或面试笔记。
 - 简历内容不由人直接修改，由 AI 根据反馈修改。
 - 定位是单用户自用，同时开源；不做多用户 SaaS 或托管服务。
-- 仍然用于生成简历；这是从现有 `xiaocai-resume` 延续下来的主目标。
+- 仍然用于生成简历；这是从早期 `xiaocai-resume` skill 延续下来的主目标。
 
 ---
 
@@ -225,7 +225,7 @@ LaTeX 环境不在 GUI 中做常驻检测；`resume doctor` 输出 `xelatex`、`
 - 默认输出结构化 JSON；`stdout` 不混入无关日志。
 - 提供 `--help` 和 schema/示例，agent 可以自描述地发现接口。
 - 不要求 agent 安装或加载 skill 才能使用。
-- 另提供一个很薄的 `xiaocai-resume` skill，用于自动发现和流程提醒；命令参数以 CLI `--help` 为准，不复制第二套接口契约。
+- 另提供一个很薄的 `resume-shelf` skill，用于自动发现和流程提醒；命令参数以 CLI `--help` 为准，不复制第二套接口契约。
 
 ### FR-06 人用界面
 
@@ -241,7 +241,7 @@ LaTeX 环境不在 GUI 中做常驻检测；`resume doctor` 输出 `xelatex`、`
 - 现有 `profile.yaml` 需要迁移到新素材库模型，不能丢内容。
 - 现有 `resume.cls` 可以作为第一个内置模板。
 - 迁移前保留备份或可回滚路径。
-- 旧的 `~/.codex/skills/resume-builder` 软链和 Magpie 副本最终需要退出或重定向，避免双真源。
+- 旧的 `~/.codex/skills/resume-builder` 和 Magpie 软链迁移为 `resume-shelf`，只指向仓库 `skills/resume-shelf`，避免双真源。
 
 ### FR-08 简历书架与人工阅读
 

@@ -1,5 +1,5 @@
 ---
-name: xiaocai-resume
+name: resume-shelf
 description: 使用本机简历架 CLI 管理简历素材、查看或验证 LaTeX 模板，以及把 agent 编写的 .tex 渲染并存入 app 的 1 页 A4 简历书架。用于用户要求整理或更新简历素材、按岗位生成或修改简历、或管理简历书架时；不用于普通文档编辑。
 ---
 

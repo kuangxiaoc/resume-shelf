@@ -158,7 +158,7 @@ SQLite 保存素材和简历书架元数据。模板目录、附件文件、每�
 
 ## CLI
 
-成功时 `stdout` 只输出 JSON；失败时 `stderr` 输出 JSON，并返回非零状态。`resume --help` 是 agent 的接口说明，运行 CLI 不依赖 skill。可选的薄入口放在 `skills/xiaocai-resume/SKILL.md`，只帮助 agent 发现工具和遵守流程，不重复定义命令参数。
+成功时 `stdout` 只输出 JSON；失败时 `stderr` 输出 JSON，并返回非零状态。`resume --help` 是 agent 的接口说明，运行 CLI 不依赖 skill。可选的薄入口放在 `skills/resume-shelf/SKILL.md`，只帮助 agent 发现工具和遵守流程，不重复定义命令参数。
 
 ```bash
 resume material list [--type <type>] [--tag <tag>] [--query <text>]
@@ -206,6 +206,24 @@ resume sample load
 `--photo` 可选，支持 JPG/PNG。编译时会统一命名为 `photo.jpg`（JPG/JPEG）或 `photo.png`（PNG），并随简历保存到 app 数据目录；同一份简历重渲染且不传 `--photo` 时复用已有照片。`attachments/...` 会解析到 app 的内部附件目录，其他值按本地文件路径解析。
 
 `resume doctor` 只报告环境事实：`xelatex` 路径和版本、`kpsewhich` 是否可用，以及内置模板常用宏包是否存在。它不安装软件、不修改环境，也不替 agent 判断怎么处理；agent 根据 JSON 结果决定是否需要让用户补装 TeX Live 或缺失宏包。
+
+## 安装 Skill
+
+`resume-shelf` skill 是可选的薄入口，不包含 App 或 `resume` CLI。先安装并打开“简历架.app”，点击侧栏底部的“安装命令行工具”，再安装 skill。
+
+Codex 可以用内置的 `skill-installer` 安装：
+
+```bash
+python3 ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-github.py \
+  --repo kuangxiaoc/resume-shelf \
+  --path skills/resume-shelf
+```
+
+也可以在 Codex 里直接说：“从 `kuangxiaoc/resume-shelf` 的 `skills/resume-shelf` 安装这个 skill。”
+
+其他支持 `SKILL.md` 的 agent，把仓库里的 `skills/resume-shelf/` 目录复制到它自己的 skills 目录。例如 Claude Code 放到 `~/.claude/skills/resume-shelf/`。
+
+安装后新开对话，用“用 `resume-shelf` 查看素材列表”确认。即使不安装 skill，agent 仍可直接用 `resume --help` 操作 CLI。
 
 ## 外部 Agent 流程
 
@@ -285,7 +303,7 @@ swift test
 
 ## 仓库中的旧实现
 
-根目录 `SKILL.md`、`scripts/resume.mjs`、`contracts/` 和根目录 `templates/` 是从旧 skill 演进时保留的历史入口，供旧文档和迁移参考。新的 macOS app、Swift CLI 和 `ResumeCore` 不依赖它们；运行时不需要 Node.js。新的可选薄 skill 在 `skills/xiaocai-resume/SKILL.md`，它不是运行时依赖，也不保存用户数据。
+根目录 `SKILL.md`、`scripts/resume.mjs`、`contracts/` 和根目录 `templates/` 是从旧 skill 演进时保留的历史入口，供旧文档和迁移参考。新的 macOS app、Swift CLI 和 `ResumeCore` 不依赖它们；运行时不需要 Node.js。新的可选薄 skill 在 `skills/resume-shelf/SKILL.md`，它不是运行时依赖，也不保存用户数据。
 
 ## License
 
