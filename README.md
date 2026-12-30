@@ -88,6 +88,14 @@ swift run ResumeApp
 
 `scripts/build-app.sh` 会把 GUI、`Contents/Helpers/resume`、`Info.plist`、App 图标和默认模板资源一起放进 `dist/简历架.app`，并做本地 ad-hoc 签名。关闭最后一个窗口后进程退出。
 
+生成可分发的 DMG：
+
+```bash
+bash scripts/build-dmg.sh release
+```
+
+输出为 `dist/简历架-<版本号>.dmg`，里面是 `简历架.app` 和“应用程序”快捷入口。当前由本地 ad-hoc 签名，不含 Developer ID 签名和 Apple 公证；从网络下载这份 DMG 的 Mac 第一次打开时，需要在“系统设置 → 隐私与安全性”里点“仍要打开”。DMG 本身只是分发容器，不改变 app 数据目录或 CLI 的工作方式。
+
 ## 首次使用
 
 ### GUI
